@@ -264,7 +264,15 @@ fn negamax<const PV: bool>(
     td.stack[td.ply].static_eval = static_eval;
 
     // TODO: Add a conditional check to make sure neither of the previous two ply's moves were null moves
-    let improving = !in_check && td.ply > 1 && static_eval > td.stack[td.ply - 2].static_eval;
+    let improving = if in_check {
+        false
+    } else if td.ply > 1 && td.stack[td.ply - 2].static_eval != Score::NONE {
+        static_eval > td.stack[td.ply - 2].static_eval
+    } else if td.ply > 3 && td.stack[td.ply - 4].static_eval != Score::NONE {
+        static_eval > td.stack[td.ply - 4].static_eval
+    } else {
+        false
+    };
 
     if !PV
         && !in_check
