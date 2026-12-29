@@ -265,11 +265,11 @@ impl TranspositionTable {
         let bucket = unsafe { self.vec.get_unchecked(idx) };
         let data = [bucket.data[0].read(), bucket.data[1].read(), bucket.data[2].read()];
 
-        // First, try to find unoccupied entry. Next, prefer a slot for the same position, and finally, least valuable entry.
+        // Refresh a matching entry before consuming another slot in the same bucket.
         let victim = data
             .iter()
-            .position(|e| e.is_unoccupied())
-            .or_else(|| data.iter().position(|e| e.key() == key))
+            .position(|e| !e.is_unoccupied() && e.key() == key)
+            .or_else(|| data.iter().position(|e| e.is_unoccupied()))
             .unwrap_or_else(|| {
                 data.iter()
                     .enumerate()
@@ -419,5 +419,26 @@ mod transpos_tests {
         assert_eq!(10, table.get(same_bucket(0), 0).unwrap().depth());
         assert_eq!(5, table.get(same_bucket(1), 0).unwrap().depth());
         assert!(table.get(same_bucket(2), 0).is_none());
+    }
+}
+
+#[cfg(test)]
+mod same_position_tests {
+    use super::*;
+    use crate::board::{Board, STARTING_FEN};
+
+    #[test]
+    fn completed_search_replaces_raw_eval() {
+        let table = TranspositionTable::new(1);
+        let b = Board::from_fen(STARTING_FEN);
+        let m = Move::from_san("e2e4", &b);
+        table.store(b.hash(), None, 0, EntryFlag::None, Score::NONE, 0, true, 25);
+        table.store(b.hash(), Some(m), 7, EntryFlag::Exact, 42, 0, true, 25);
+        let entry = table.get(b.hash(), 0).unwrap();
+        assert_eq!(entry.search_score(), Some(42));
+        assert_eq!(entry.best_move(), Some(m));
+        assert_eq!(entry.depth(), 7);
+        let bucket = &table.vec[index(b.hash(), table.vec.len())];
+        assert_eq!(bucket.data.iter().filter(|e| !e.read().is_unoccupied()).count(), 1);
     }
 }
