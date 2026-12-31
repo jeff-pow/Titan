@@ -126,7 +126,7 @@ pub fn aspiration_windows(
 ) -> i32 {
     let mut alpha = -Score::INFINITY;
     let mut beta = Score::INFINITY;
-    let mut delta = 10;
+    let mut delta = 5 + prev_score * prev_score / 9534;
 
     if depth >= 4 {
         alpha = (prev_score - delta).max(-Score::CHECKMATE);
