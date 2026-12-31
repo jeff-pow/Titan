@@ -224,6 +224,10 @@ fn negamax<const PV: bool>(
     }
     let tt_move = entry.and_then(TableEntry::best_move);
 
+    if !PV && !singular_search && entry.is_none() && (2..=5).contains(&depth) {
+        depth -= 1;
+    }
+
     let correction = td.corr_hist.get(board.stm(), board);
 
     let raw_eval;
