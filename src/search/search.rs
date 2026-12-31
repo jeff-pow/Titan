@@ -598,6 +598,14 @@ fn qsearch<const PV: bool>(
             }
         }
 
+        if !in_check
+            && Some(m) != tt_move
+            && m.is_tactical(board)
+            && td.capt_hist.get(m, board.piece_at(m.from()), board) < 0
+        {
+            continue;
+        }
+
         tt.prefetch(board.hash_after(Some(m)));
         let copy = board.make_move(m);
 
