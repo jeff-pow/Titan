@@ -51,7 +51,7 @@ impl MovePicker {
     }
 
     /// Select the next move to try. Returns None if there are no more moves to try.
-    pub fn next(&mut self, board: &Board, td: &ThreadData) -> Option<Move> {
+    pub fn next(&mut self, board: &Board, td: &ThreadData, prune_negative_history: bool) -> Option<Move> {
         if self.phase == Phase::TTMove {
             self.phase = Phase::CapturesInit;
 
@@ -74,6 +74,10 @@ impl MovePicker {
                 self.index += 1;
 
                 if Some(picked.m) == self.tt_move {
+                    continue;
+                }
+
+                if prune_negative_history && picked.score < 0 && picked.m.is_tactical(board) {
                     continue;
                 }
 

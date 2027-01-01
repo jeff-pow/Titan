@@ -336,7 +336,7 @@ fn negamax<const PV: bool>(
     let mut best_move = Move::NULL;
     let original_alpha = alpha;
     let mut picker = MovePicker::new(tt_move, td.stack[td.ply].killer, -65, true);
-    while let Some(m) = picker.next(board, td) {
+    while let Some(m) = picker.next(board, td, false) {
         if Some(m) == excluded_move || !board.is_legal(m) {
             continue;
         }
@@ -580,7 +580,7 @@ fn qsearch<const PV: bool>(
     let mut best_move = Move::NULL;
     let mut moves_searched = 0;
 
-    while let Some(m) = picker.next(board, td) {
+    while let Some(m) = picker.next(board, td, !in_check) {
         if !board.is_legal(m) {
             continue;
         }
