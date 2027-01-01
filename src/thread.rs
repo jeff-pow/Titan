@@ -147,6 +147,7 @@ impl<'a> ThreadData<'a> {
                 self.quiet_hist.update(best_move, best_piece, bonus);
                 self.cont_hist.update(best_move, best_piece, &self.stack, self.ply - 1, bonus);
                 self.cont_hist.update(best_move, best_piece, &self.stack, self.ply - 2, bonus);
+                self.cont_hist.update(best_move, best_piece, &self.stack, self.ply.wrapping_sub(4), bonus);
             }
             // Only penalize quiets if best_move was quiet
             for m in quiets_tried {
@@ -157,6 +158,7 @@ impl<'a> ThreadData<'a> {
                 self.quiet_hist.update(*m, p, -bonus);
                 self.cont_hist.update(*m, p, &self.stack, self.ply - 1, -bonus);
                 self.cont_hist.update(*m, p, &self.stack, self.ply - 2, -bonus);
+                self.cont_hist.update(*m, p, &self.stack, self.ply.wrapping_sub(4), -bonus);
             }
         }
 

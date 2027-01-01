@@ -148,7 +148,8 @@ fn score_quiets(board: &Board, td: &ThreadData, moves: &mut [MoveListEntry]) {
         let p = board.piece_at(m.from());
         *score = td.quiet_hist.get(*m, p)
             + td.cont_hist.get(*m, p, &td.stack, td.ply - 1)
-            + td.cont_hist.get(*m, p, &td.stack, td.ply - 2);
+            + td.cont_hist.get(*m, p, &td.stack, td.ply - 2)
+            + td.cont_hist.get(*m, p, &td.stack, td.ply.wrapping_sub(4)) * 3 / 4;
     }
 }
 
